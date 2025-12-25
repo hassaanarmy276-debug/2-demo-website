@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musa E-Store - High-Performance Gear</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Base styles for the Black/Red Metallic theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d0d; /* Very dark background */
+        }
+        
+        /* Custom Keyframes for the Central Animated Text (Metallic Motion) */
+        @keyframes metallic-scan {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Keyframes for cart pulse animation */
+        @keyframes cart-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Styling for the Central Animated Welcome Text */
+        .animated-text {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1;
+            /* Create the moving red/black gradient background */
+            background: linear-gradient(
+                90deg,
+                #111 0%,
+                #a00 25%,
+                #111 50%,
+                #a00 75%,
+                #111 100%
+            );
+            background-size: 200% auto;
+            color: #000; /* Text color is technically black/transparent */
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: metallic-scan 4s linear infinite;
+        }
+
+        /* Styling for the Top-Left Glowing Text (Blur/Shadow Removed) */
+        .glowing-text {
+            color: #ffffff; /* Solid white color */
+            transition: all 0.3s ease-in-out;
+            cursor: default;
+        }
+        .glowing-text:hover {
+            color: #ff3333; /* Bright red on hover */
+        }
+
+        /* Metallic Button Style - Enhanced Press Animation */
+        .metallic-btn {
+            background-image: linear-gradient(145deg, #cc0000 0%, #800000 100%);
+            border: 1px solid #ff3333;
+            box-shadow: 0 4px #4d0000;
+            transition: all 0.15s ease-in-out; /* Increased transition duration */
+        }
+        .metallic-btn:hover {
+            background-image: linear-gradient(145deg, #ff3333 0%, #cc0000 100%);
+            box-shadow: 0 2px #4d0000;
+            transform: translateY(1px);
+        }
+        .metallic-btn:active {
+            box-shadow: 0 0 #4d0000;
+            transform: translateY(3px) scale(0.98); /* Added subtle scale down on press */
+        }
+
+        /* Cart icon animation class */
+        .cart-animate {
+            animation: cart-pulse 0.3s ease-in-out 1;
+        }
+
+        /* Style for quantity control buttons in the cart (qty-btn) */
+        .qty-btn {
+            background-color: #333;
+            transition: all 0.15s ease-in-out;
+            /* Base Tailwind classes for appearance */
+            @apply text-gray-300 px-2 py-0.5 rounded-full border border-red-900/50 text-sm;
+        }
+        .qty-btn:hover {
+            background-color: #a00;
+            border-color: #ff3333;
+            color: white;
+        }
+        .qty-btn:active {
+            transform: scale(0.9);
+        }
+        
+        /* Responsive font size for animated text */
+        @media (max-width: 768px) {
+            .animated-text {
+                font-size: 2.5rem;
+            }
+        }
+
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+
+    <!-- Global State Object for Cart Management -->
+    <script>
+        const store = {
+            products: [
+                // --- Real, High-Performance Products ---
+                { id: 1, name: 'Samsung Galaxy S24 Ultra (256GB)', price: 1299.00, description: 'Flagship Android with a powerful 200MP camera, titanium frame, and integrated S Pen for ultimate productivity.', image: 'https://placehold.co/400x300/a00/fff?text=S24+Ultra' },
+                { id: 2, name: 'MacBook Pro 14-inch (M3 Pro Chip)', price: 1999.00, description: 'Exceptional performance and efficiency for creative professionals, featuring the stunning Liquid Retina XDR display.', image: 'https://placehold.co/400x300/a00/fff?text=MacBook+M3' },
+                { id: 3, name: 'HP Pavilion Aero 13 (Ryzen 7)', price: 850.00, description: 'Ultralight and portable laptop with strong AMD Ryzen performance, ideal for students and mobile professionals.', image: 'https://placehold.co/400x300/a00/fff?text=Aero+13' },
+                { id: 4, name: 'Sony WH-1000XM5 ANC Headphones', price: 399.00, description: 'Industry-leading noise cancellation and superior audio quality for an immersive, distraction-free listening experience.', image: 'https://placehold.co/400x300/a00/fff?text=XM5+Headphones' },
+                { id: 5, name: 'Sony PlayStation 5 Slim Console', price: 499.00, description: 'Next-gen gaming console with ultra-high-speed SSD, ray tracing, and 4K capability for unparalleled gaming.', image: 'https://placehold.co/400x300/a00/fff?text=PS5+Slim' },
+                { id: 6, name: 'Samsung Galaxy Watch 6 (40mm)', price: 329.00, description: 'Comprehensive health tracking, sleep coaching, and a sleek, circular design. Perfect for monitoring wellness.', image: 'https://placehold.co/400x300/a00/fff?text=Watch+6' },
+                { id: 7, name: 'Dell S2722QC 27-inch 4K Monitor', price: 449.00, description: 'A versatile 4K monitor perfect for office work and content creation, featuring convenient USB-C connectivity.', image: 'https://placehold.co/400x300/a00/fff?text=Dell+4K+Monitor' },
+                { id: 8, name: 'Logitech MX Master 3S Wireless Mouse', price: 99.00, description: 'Advanced ergonomic mouse with MagSpeed scrolling and silent click technology, designed for maximum productivity.', image: 'https://placehold.co/400x300/a00/fff?text=MX+Master+3S' },
+            ],
+            cart: [],
+            isModalOpen: false,
+            // New state for view management
+            currentView: 'home', // 'home' or 'detail'
+            selectedProduct: null, // Holds the product object for the detail view
+        };
+
+        // --- Core Cart Functions ---
+
+        /**
+         * Adds a product to the cart or increments its quantity.
+         * @param {number} productId 
+         */
+        function addProductToCart(productId) {
+            const product = store.products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = store.cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                store.cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartDisplay();
+            showTemporaryMessage(`${product.name} added to cart!`, 'success');
+        }
+
+        /**
+         * Updates the quantity of a specific item in the cart.
+         * @param {number} productId 
+         * @param {number} delta - +1 to increment, -1 to decrement.
+         */
+        function updateCartQuantity(productId, delta) {
+            const itemIndex = store.cart.findIndex(item => item.id === productId);
+            if (itemIndex === -1) return;
+
+            store.cart[itemIndex].quantity += delta;
+
+            if (store.cart[itemIndex].quantity <= 0) {
+                // Remove item if quantity drops to zero or below
+                store.cart.splice(itemIndex, 1);
+            }
+
+            updateCartDisplay();
+        }
+
+        /**
+         * Renders the cart contents, total, and status messages, and manages the cart icon animation.
+         */
+        function updateCartDisplay() {
+            const cartList = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartCountElement = document.getElementById('cart-count');
+            
+            if (!cartList || !cartTotalElement || !cartCountElement) return;
+
+            // Calculate total and total item count
+            let total = 0;
+            let totalItems = 0;
+            
+            cartList.innerHTML = ''; // Clear existing list
+
+            if (store.cart.length === 0) {
+                cartList.innerHTML = '<p class="text-gray-500 italic p-4">Your metallic arsenal is empty. Add some gear!</p>';
+            } else {
+                store.cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    totalItems += item.quantity;
+
+                    const listItem = document.createElement('li');
+                    listItem.className = 'flex items-center justify-between py-2 border-b border-red-900/50';
+                    listItem.innerHTML = `
+                        <div class="flex-grow">
+                            <span class="text-red-300 font-semibold">${item.name}</span>
+                            <span class="text-sm block text-gray-400">$${item.price.toFixed(2)} ea.</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <!-- Using the new custom class .qty-btn -->
+                            <button onclick="updateCartQuantity(${item.id}, -1)" class="qty-btn">-</button>
+                            <span class="text-lg font-bold w-4 text-center">${item.quantity}</span>
+                            <button onclick="updateCartQuantity(${item.id}, 1)" class="qty-btn">+</button>
+                        </div>
+                        <span class="font-bold w-20 text-right text-red-500">$${itemTotal.toFixed(2)}</span>
+                    `;
+                    cartList.appendChild(listItem);
+                });
+            }
+
+            cartTotalElement.textContent = `$${total.toFixed(2)}`;
+            cartCountElement.textContent = totalItems;
+
+            // Update the cart icon badge
+            const cartBadge = document.getElementById('cart-badge');
+            cartBadge.textContent = totalItems > 99 ? '99+' : totalItems;
+            cartBadge.classList.toggle('hidden', totalItems === 0);
+
+            // Add a pulse animation to the header cart button when items are present/changed
+            const cartToggleBtn = document.getElementById('cart-toggle-btn');
+            if (cartToggleBtn && totalItems > 0) {
+                // Ensure the animation resets before applying again
+                cartToggleBtn.classList.remove('cart-animate'); 
+                // Using a slight timeout for re-triggering the CSS animation
+                setTimeout(() => cartToggleBtn.classList.add('cart-animate'), 10);
+                setTimeout(() => cartToggleBtn.classList.remove('cart-animate'), 350);
+            }
+        }
+
+        /**
+         * Simulates a checkout process.
+         */
+        function handleCheckout() {
+            if (store.cart.length === 0) {
+                showTemporaryMessage('The cart is empty! Nothing to check out.', 'warning');
+                return;
+            }
+
+            // Simulate clearing the cart and showing success
+            store.cart = [];
+            updateCartDisplay();
+            toggleCartModal(false); // Close the modal
+            showTemporaryMessage('Order placed successfully! Preparing your gear.', 'checkout');
+        }
+
+        /**
+         * Switches the view to the Home page.
+         */
+        function showHomeView() {
+            store.currentView = 'home';
+            store.selectedProduct = null;
+            document.getElementById('home-view').classList.remove('hidden');
+            document.getElementById('product-detail-view').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        /**
+         * Switches the view to the Product Detail page and renders content.
+         * @param {number} productId 
+         */
+        function showProductDetails(productId) {
+            const product = store.products.find(p => p.id === productId);
+            if (!product) {
+                showTemporaryMessage('Product not found!', 'warning');
+                return;
+            }
+
+            store.selectedProduct = product;
+            store.currentView = 'detail';
+            
+            // Hide home and show detail
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('product-detail-view').classList.remove('hidden');
+            
+            renderProductDetail(product);
+            window.scrollTo(0, 0);
+        }
+
+        /**
+         * Renders the detailed view content.
+         * @param {object} product 
+         */
+        function renderProductDetail(product) {
+            const detailContainer = document.getElementById('product-detail-content');
+            if (!detailContainer) return;
+            
+            // Fancy detailed content for the specific product
+            detailContainer.innerHTML = `
+                <div class="lg:flex xl:gap-16 gap-8 p-4 md:p-12 bg-gray-900 rounded-3xl shadow-inner shadow-red-900/70 border-4 border-red-800 transform scale-100 transition-all duration-500 ease-out">
+                    
+                    <!-- Image and Specs -->
+                    <div class="lg:w-2/5 mb-8 lg:mb-0">
+                        <img src="${product.image}" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/800x600/1e293b/fff?text=High-Res+Image+Error';" 
+                            alt="${product.name}" 
+                            class="w-full h-auto max-h-[500px] object-cover rounded-xl shadow-2xl border-2 border-red-700/50 transform hover:scale-[1.01] transition-transform duration-500">
+                        
+                        <div class="mt-8 p-4 bg-gray-800 rounded-lg border border-red-900">
+                            <h4 class="text-xl font-bold text-red-500 mb-4 border-b border-red-800 pb-2">Technical Overview</h4>
+                            <ul class="space-y-3 text-gray-300 text-sm">
+                                <li><span class="font-semibold text-red-300">Model:</span> ${product.name}</li>
+                                <li><span class="font-semibold text-red-300">Type:</span> Consumer Electronics</li>
+                                <li><span class="font-semibold text-red-300">Status:</span> In Stock</li>
+                                <li><span class="font-semibold text-red-300">Warranty:</span> 24 Months Extended</li>
+                                <li><span class="font-semibold text-red-300">Launch Date:</span> Current Lineup</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Details and Purchase -->
+                    <div class="lg:w-3/5 flex flex-col justify-between">
+                        <div>
+                            <span class="text-md font-light text-red-500 uppercase tracking-widest block mb-1">Elite Gear</span>
+                            <h1 class="text-5xl md:text-6xl font-black text-white leading-tight mt-1 mb-6">${product.name}</h1>
+                            
+                            <p class="text-gray-300 text-lg mb-8 leading-relaxed">${product.description} Experience seamless integration and next-level productivity with this device. It is meticulously selected for its quality, longevity, and performance, ensuring you get the best value for your investment. This is more than just tech; it's an upgrade to your digital life.</p>
+                            
+                            <h3 class="text-3xl font-bold text-red-400 mb-4">Key Features</h3>
+                            <ul class="list-disc list-inside text-gray-400 space-y-2 mb-8 ml-4">
+                                <li>Premium build quality and aesthetic design.</li>
+                                <li>Optimized battery life for all-day use.</li>
+                                <li>Seamless compatibility across major platforms.</li>
+                            </ul>
+
+                            <!-- Price Tag -->
+                            <div class="my-6 p-4 inline-block bg-red-800/80 rounded-xl shadow-2xl border border-red-500">
+                                <span class="text-xl text-gray-300 font-semibold">Current Price:</span>
+                                <span class="text-5xl font-extrabold text-white ml-2">$${product.price.toFixed(2)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-8">
+                            <button onclick="addProductToCart(${product.id})" class="metallic-btn w-full text-white font-bold py-4 rounded-xl uppercase tracking-widest text-xl mb-4">
+                                Add to Arsenal ($${product.price.toFixed(2)})
+                            </button>
+                            <button onclick="showHomeView()" class="w-full text-red-400 hover:text-red-300 transition-colors py-3 rounded-xl border border-red-900/50 hover:border-red-600/50 bg-gray-800/50 font-semibold">
+                                &larr; Back to Components Grid
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        /**
+         * Displays a temporary notification message on the screen.
+         * @param {string} message 
+         * @param {string} type - 'success', 'warning', 'checkout'
+         */
+        function showTemporaryMessage(message, type) {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            
+            // Apply theme-specific styling
+            messageBox.className = 'p-3 rounded-xl fixed top-20 right-4 z-50 transition-all duration-300 transform translate-x-full opacity-0 shadow-2xl font-semibold';
+
+            switch (type) {
+                case 'success':
+                    messageBox.classList.add('bg-green-700', 'text-white', 'border', 'border-green-500');
+                    break;
+                case 'warning':
+                    messageBox.classList.add('bg-yellow-700', 'text-white', 'border', 'border-yellow-500');
+                    break;
+                case 'checkout':
+                    messageBox.classList.add('bg-red-800', 'text-white', 'border', 'border-red-400', 'animate-pulse');
+                    break;
+                default:
+                    messageBox.classList.add('bg-gray-700', 'text-white', 'border', 'border-gray-500');
+            }
+
+            // Show the message
+            setTimeout(() => {
+                messageBox.classList.remove('translate-x-full', 'opacity-0');
+                messageBox.classList.add('translate-x-0', 'opacity-100');
+            }, 10); // Minor delay for transition
+
+            // Hide the message after 3 seconds
+            setTimeout(() => {
+                messageBox.classList.remove('translate-x-0', 'opacity-100');
+                messageBox.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        /**
+         * Toggles the visibility of the cart modal.
+         * @param {boolean} forceState - Optional. True to open, false to close.
+         */
+        function toggleCartModal(forceState = null) {
+            const modal = document.getElementById('cart-modal');
+            store.isModalOpen = forceState !== null ? forceState : !store.isModalOpen;
+
+            if (store.isModalOpen) {
+                modal.classList.remove('hidden');
+                // Ensure the cart content is fresh when opened
+                updateCartDisplay(); 
+                document.body.classList.add('overflow-hidden');
+            } else {
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        // --- Initialization and Rendering ---
+
+        window.onload = () => {
+            // Initial rendering of the cart
+            updateCartDisplay(); 
+
+            // Add products to the main product section dynamically
+            const productGrid = document.getElementById('product-grid');
+            if (productGrid) {
+                productGrid.innerHTML = store.products.map(product => `
+                    <!-- The entire card is now clickable to view details -->
+                    <div onclick="showProductDetails(${product.id})" class="bg-gray-800 rounded-xl overflow-hidden shadow-2xl border border-red-900/70 p-3 transform hover:scale-[1.05] transition duration-300 cursor-pointer group">
+                        <!-- Image height reduced for smaller card size -->
+                        <img src="${product.image}" onerror="this.onerror=null;this.src='https://placehold.co/400x200/1e293b/fff?text=Image+Error';" alt="${product.name}" class="w-full h-32 object-cover rounded-lg mb-3 shadow-lg group-hover:opacity-90 transition-opacity duration-300">
+                        <h3 class="text-lg font-extrabold text-red-500 mb-1 leading-tight truncate group-hover:text-red-400 transition-colors">${product.name}</h3>
+                        <p class="text-xs text-gray-400 h-8 overflow-hidden mb-3">${product.description.substring(0, 50)}...</p>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-xl font-bold text-red-400">$${product.price.toFixed(2)}</span>
+                            <!-- Use event.stopPropagation() to prevent the card click (showProductDetails) from also firing -->
+                            <button onclick="event.stopPropagation(); addProductToCart(${product.id})" class="metallic-btn text-white font-bold py-1.5 px-3 rounded-md uppercase tracking-wide text-xs">
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Listen for 'Escape' key to close the modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && store.isModalOpen) {
+                    toggleCartModal(false);
+                }
+            });
+        };
+    </script>
+
+
+    <!-- Message Box (Hidden by default, used for notifications) -->
+    <div id="message-box" class="hidden"></div>
+
+
+    <!-- Header / Navigation Bar -->
+    <header class="bg-[#1a1a1a] shadow-lg border-b border-red-800/50 sticky top-0 z-30">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Glowing Welcome Text (Top Left) -->
+            <h1 onclick="showHomeView()" class="text-4xl font-black glowing-text tracking-tight cursor-pointer">Musa E-Store</h1>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex space-x-6">
+                <a href="#" onclick="showHomeView()" class="text-gray-300 hover:text-red-500 transition-colors font-semibold">Products</a>
+                <a href="#" class="text-gray-300 hover:text-red-500 transition-colors font-semibold">About</a>
+                <a href="#" class="text-gray-300 hover:text-red-500 transition-colors font-semibold">Contact</a>
+            </nav>
+
+            <!-- Cart Button (ID added for JS animation) -->
+            <button id="cart-toggle-btn" onclick="toggleCartModal()" class="relative p-2 rounded-full bg-red-800 hover:bg-red-600 transition-colors shadow-xl">
+                <!-- SVG Icon for Shopping Cart -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 111-4 2 2 0 010 4z" />
+                </svg>
+                <!-- Cart Badge -->
+                <span id="cart-badge" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full hidden">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto px-4 py-8">
+
+        <!-- ============================================== -->
+        <!-- 1. HOME VIEW (Visible by default) -->
+        <!-- ============================================== -->
+        <div id="home-view">
+            <!-- Central Animated Welcome Section -->
+            <section class="text-center py-20 mb-16 bg-gray-900/50 rounded-3xl shadow-inner shadow-red-900/50 border border-red-900">
+                <h2 class="animated-text">
+                    PAKISTAN BIGGEST SALE
+                </h2>
+                <p class="text-xl mt-4 text-gray-300 font-light tracking-wider">
+                    The most trusted source for quality electronics in Pakistan.
+                </p>
+            </section>
+
+            <!-- Product Listing Section -->
+            <section class="mb-16">
+                <h2 class="text-4xl font-bold text-red-500 mb-8 border-b-2 border-red-800 pb-2">Featured Components</h2>
+                
+                <!-- Product Grid: Updated for denser layout (2 columns mobile, 3 tablet, 5 large) -->
+                <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+                    <!-- Products will be injected here by JavaScript -->
+                </div>
+            </section>
+        </div>
+        
+        <!-- ============================================== -->
+        <!-- 2. PRODUCT DETAIL VIEW (Initially hidden) -->
+        <!-- ============================================== -->
+        <div id="product-detail-view" class="hidden min-h-[60vh]">
+            <button onclick="showHomeView()" class="mb-6 flex items-center text-red-400 hover:text-red-300 transition-colors font-semibold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" /></svg>
+                Back to Components Grid
+            </button>
+
+            <div id="product-detail-content" class="min-h-full">
+                <!-- Detailed product information will be rendered here by renderProductDetail() -->
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="text-center border-t border-red-900/50 pt-8 pb-4 text-gray-500 text-sm">
+            &copy; 2025 Musa E-Store. All Rights Reserved. Engineered for Performance.
+        </footer>
+
+    </main>
+
+    <!-- Cart Modal Overlay (Hidden by default) -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-80 z-40 hidden">
+        <div class="fixed top-0 right-0 h-full w-full md:w-1/3 bg-[#111] shadow-2xl transform transition-transform duration-300 border-l-2 border-red-600">
+            <!-- Modal Content -->
+            <div class="p-6 h-full flex flex-col">
+                
+                <div class="flex justify-between items-center pb-4 border-b border-red-700 mb-4">
+                    <h3 class="text-3xl font-bold text-red-500">Your Cart (<span id="cart-count">0</span> items)</h3>
+                    <button onclick="toggleCartModal(false)" class="text-gray-400 hover:text-red-500 transition-colors text-3xl font-light">
+                        &times;
+                    </button>
+                </div>
+
+                <!-- Cart Items List -->
+                <ul id="cart-items" class="flex-grow overflow-y-auto space-y-3">
+                    <!-- Cart items will be rendered here -->
+                </ul>
+
+                <!-- Cart Summary and Checkout -->
+                <div class="pt-4 border-t border-red-700 mt-4">
+                    <div class="flex justify-between items-center text-2xl font-extrabold mb-4">
+                        <span>Subtotal:</span>
+                        <span id="cart-total" class="text-red-400">$0.00</span>
+                    </div>
+
+                    <button onclick="handleCheckout()" class="metallic-btn w-full text-white font-bold py-3 rounded-lg uppercase tracking-widest text-lg disabled:opacity-50 disabled:cursor-not-allowed" id="checkout-btn">
+                        Proceed to Checkout
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
